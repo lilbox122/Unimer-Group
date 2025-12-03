@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financial Simulator & Forecasts</title>
+<style>
+:root{--primary:#1E5BFF;--navy:#0A1A2F;--dark:#0b1733;--white:#ffffff;--gray:#e5e7eb;--muted:#a9b3c5;--pale-blue:#eaf1ff;--soft-yellow:#fde68a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;background:#f6f7fb;color:#0f172a}
+header{position:sticky;top:0;background:var(--primary);border-bottom:0;box-shadow:0 4px 18px rgba(10,26,47,.2);z-index:50}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;background:var(--primary)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;color:#fff}
+.brand img{height:34px;border-radius:6px}
+.badge{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 10px;font-size:12px;color:#e5e7eb;background:rgba(255,255,255,.08)}
+header .btn.secondary{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.btn{appearance:none;background:var(--primary);color:var(--white);border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+.btn.secondary{background:var(--white);color:var(--dark);border:1px solid var(--gray)}
+.page{max-width:1100px;margin:0 auto;padding:18px}
+.page-header{display:flex;align-items:flex-end;justify-content:space-between;margin:12px 0}
+.page-header .titles{display:flex;flex-direction:column}
+.page-header h1{margin:0;font-size:26px;font-weight:800;color:var(--navy)}
+.page-header .subtitle{color:#475569}
+.card{background:var(--white);border:1px solid var(--gray);border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.col-6{grid-column:span 6}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.field{display:flex;flex-direction:column;gap:6px}
+.fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.field input,.field select,.field textarea{border:1px solid var(--gray);border-radius:10px;padding:10px;background:var(--white)}
+.chart{height:180px;border:1px dashed var(--gray);border-radius:12px;display:grid;place-items:center;color:#64748b}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid var(--gray);background:#f9fafb}
+.fade{opacity:0;transform:translateY(6px);transition:opacity .25s ease, transform .25s ease}
+.fade.show{opacity:1;transform:none}
+.card:focus{outline:3px solid var(--primary);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (max-width: 980px){.grid{grid-template-columns:repeat(6,1fr)}.col-6{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><img src="logo-1.png" alt="Unimer Group logo"><span>Unimer Group</span> <span class="badge">Financial Forecasting</span></div>
+    <div class="row">
+      <a class="btn secondary" href="index.html#dashboard">Back to Dashboard</a>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="page">
+    <div class="page-header">
+      <div class="titles">
+        <h1>Financial Simulator & Forecasts</h1>
+        <div class="subtitle">Simulate scenarios and project revenue using market‑adjusted modeling.</div>
+      </div>
+      <button class="btn" id="ffHeaderBtn">Generate Forecast</button>
+    </div>
+    <div class="grid">
+      <div class="card col-6">
+        <h3 style="color:var(--navy)">Input Variables</h3>
+        <div class="fieldset">
+          <div class="field"><label>Expected demand (tons)</label><input id="ffDemand" type="number" value="1000" min="0"></div>
+          <div class="field"><label>Feed production costs</label><input id="ffFeed" type="number" value="300" min="0"></div>
+          <div class="field"><label>Sardine cost projections</label><input id="ffSardine" type="number" value="200" min="0"></div>
+          <div class="field"><label>Logistics cost model</label><input id="ffLog" type="number" value="150" min="0"></div>
+          <div class="field"><label>Competition‑adjusted price</label><input id="ffPrice" type="number" value="900" min="0"></div>
+          <div class="field"><label>FX impacts</label><select id="ffFx"><option>Low</option><option>Medium</option><option>High</option></select></div>
+        </div>
+        <div class="row"><button class="btn" id="genForecast">Generate Forecast</button></div>
+        <div class="card" style="margin-top:10px">
+          <h4 style="margin:0;color:#334155">AI Model Pipeline</h4>
+          <ul style="margin:8px 0 0 0;padding-left:18px;color:#475569">
+            <li>Market‑adjusted forecasting</li>
+            <li>Scenario simulation (best, median, worst)</li>
+            <li>Sensitivity analysis</li>
+            <li>Price elasticity</li>
+            <li>Abnormal cost events detection</li>
+          </ul>
+        </div>
+      </div>
+      <section class="card col-6 fade" id="ffOutputs" role="region" aria-labelledby="ffOutputsTitle" aria-live="polite" tabindex="0">
+        <h3 style="color:var(--navy)" id="ffOutputsTitle">Outputs</h3>
+        <div class="chart" id="revChart">Revenue projections</div>
+        <div class="chart" id="profChart" style="margin-top:8px">Profitability curves</div>
+        <ul class="list" style="margin-top:8px">
+          <li class="pill">Cost‑per‑ton <strong id="ffCpt">–</strong></li>
+          <li class="pill">Margin stability index <strong id="ffMargin">–</strong></li>
+          <li class="pill">Recommended pricing <strong id="ffSuggest">–</strong></li>
+        </ul>
+        <div class="row"><button class="btn" id="ffSave">Save Scenario</button><button class="btn secondary" id="ffCompare">Compare Scenarios</button><button class="btn secondary" id="ffExportPdf">Export PDF</button></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+function round(n){return Math.round(n)}
+function drawLines(el,series,colors){const w=el.clientWidth||320;const h=el.clientHeight||180;const c=document.createElement('canvas');c.width=w;c.height=h;el.innerHTML='';el.appendChild(c);const ctx=c.getContext('2d');
+  const label=el.id==='revChart'?'Revenue projections with axes':'Profitability curves with axes';el.setAttribute('role','img');el.setAttribute('aria-label',label);
+  const padL=54,padR=12,padT=12,padB=32;const all=series.flat();const yMax=Math.max(...all);const yMin=Math.min(0,Math.min(...all));const len=series[0].length;const xPx=i=>padL+((i)/(len-1))*(w-padL-padR);const yPx=v=>padT+(1-((v-yMin)/(yMax-yMin)))*(h-padT-padB);
+  ctx.clearRect(0,0,w,h);ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(padL,padT);ctx.lineTo(padL,h-padB);ctx.lineTo(w-padR,h-padB);ctx.stroke();
+  const fmt=n=>{const a=Math.abs(n);if(a>=1e6)return (n/1e6).toFixed(1)+'M';if(a>=1e3)return Math.round(n/1e3)+'k';return Math.round(n)};
+  ctx.fillStyle='#64748b';ctx.font='12px Inter,system-ui,-apple-system,Segoe UI,Roboto';const ticks=5;for(let t=0;t<=ticks;t++){const v=yMin+((yMax-yMin)/ticks)*t;const y=yPx(v);ctx.strokeStyle='#eef2f7';ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();ctx.fillStyle='#64748b';ctx.textAlign='right';ctx.fillText(fmt(v),padL-8,y+4)}
+  for(let i=0;i<len;i++){if(i%2===0){const x=xPx(i);ctx.fillStyle='#64748b';ctx.textAlign='center';ctx.fillText(String(i+1),x,h-padB+18)}}
+  series.forEach((data,idx)=>{ctx.strokeStyle=colors[idx];ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<data.length;i++){const x=xPx(i);const y=yPx(data[i]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke()})}
+function forecast(){const demand=parseFloat(document.getElementById('ffDemand').value);const feed=parseFloat(document.getElementById('ffFeed').value);const sard=parseFloat(document.getElementById('ffSardine').value);const log=parseFloat(document.getElementById('ffLog').value);const price=parseFloat(document.getElementById('ffPrice').value);const fxIdx=document.getElementById('ffFx').selectedIndex;const fx=[1,0.94,0.88][fxIdx];const cpt=round((feed+sard+log)/Math.max(1,demand));const marginIdx=round((price-cpt*1.2)/price*100);document.getElementById('ffCpt').textContent=cpt;document.getElementById('ffMargin').textContent=marginIdx+'%';document.getElementById('ffSuggest').textContent=round(price*fx);
+  const months=12;const baseRev=Array.from({length:months},(_,i)=>round(demand*price*fx*(1+(i*0.015))));
+  const bestRev=baseRev.map((v,i)=>round(v*1.08*(1+(i*0.01))));
+  const worstRev=baseRev.map((v,i)=>round(v*0.85*(1+(i*0.005))));
+  drawLines(document.getElementById('revChart'),[bestRev,baseRev,worstRev],['#16a34a','#2563eb','#dc2626']);
+  const costPerMonth=(feed+sard+log)*Math.max(1,demand);
+  const baseProf=baseRev.map((r,i)=>round(r-(costPerMonth*(1+(i*0.006)))));
+  const bestProf=bestRev.map((r,i)=>round(r-(costPerMonth*(1+(i*0.004)))));
+  const worstProf=worstRev.map((r,i)=>round(r-(costPerMonth*(1+(i*0.012)))));
+  drawLines(document.getElementById('profChart'),[bestProf,baseProf,worstProf],['#16a34a','#2563eb','#dc2626']);
+  const scenarios=JSON.parse(localStorage.getItem('app_scenarios')||'[]');scenarios.push({type:'finance',cpt,marginIdx,priceSuggest:round(price*fx),rev:{best:bestRev,base:baseRev,worst:worstRev},ts:Date.now()});localStorage.setItem('app_scenarios',JSON.stringify(scenarios));document.getElementById('ffOutputs').classList.add('show')}
+document.getElementById('ffHeaderBtn').addEventListener('click',forecast)
+document.getElementById('genForecast').addEventListener('click',forecast)
+document.getElementById('ffSave').addEventListener('click',()=>{alert('Scenario saved')})
+document.getElementById('ffExportPdf').addEventListener('click',()=>{window.print()})
+document.getElementById('ffCompare').addEventListener('click',()=>{alert('Compare scenarios demo')})
+</script>
+</body>
+</html>

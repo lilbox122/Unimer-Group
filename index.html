@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Decision Platform</title>
+<style>
+:root{--primary:#1E5BFF;--dark:#0b1733;--navy:#0A1A2F;--white:#ffffff;--gray:#e5e7eb;--muted:#a9b3c5;--pale-blue:#eaf1ff;--soft-yellow:#fde68a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;background:#f6f7fb;color:var(--white)}
+.app{display:grid;grid-template-columns:1fr;min-height:100vh}
+header{position:sticky;top:0;background:var(--primary);border-bottom:0;box-shadow:0 4px 18px rgba(10,26,47,.2);z-index:50}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;background:var(--primary)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;color:#fff}
+.brand img{height:34px;border-radius:6px}
+.badge{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 10px;font-size:12px;color:#e5e7eb;background:rgba(255,255,255,.08)}
+header .btn.secondary{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.user{display:flex;align-items:center;gap:8px}
+.btn{appearance:none;background:var(--primary);color:var(--white);border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+.btn.secondary{background:var(--white);color:var(--dark);border:1px solid var(--gray)}
+.btn.ghost{background:transparent;color:var(--dark);border:1px solid var(--gray)}
+.sidebar{display:none}
+.nav-title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 0 10px 6px}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--dark);text-decoration:none;border:1px solid transparent}
+.nav a:hover{background:#f1f5ff;border-color:var(--gray)}
+.nav .active{background:var(--pale-blue);border-color:#c7d2fe}
+.main{padding:20px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{background:var(--white);border:1px solid var(--gray);border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(15,23,42,.05);color:var(--dark)}
+.card h2{margin:0 0 8px 0;font-size:18px}
+.card h3{margin:10px 0 6px 0;font-size:15px;color:#475569}
+.list{margin:8px 0 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid var(--gray);background:#f9fafb}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.section{grid-column:1/-1}
+.col-6{grid-column:span 6}
+.col-4{grid-column:span 4}
+.col-8{grid-column:span 8}
+.modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mod{border:1px solid var(--gray);border-radius:14px;background:var(--white);padding:14px}
+.mod .icon{width:36px;height:36px;border-radius:10px;background:var(--pale-blue);color:var(--dark);display:grid;place-items:center;font-weight:800}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi .item{border:1px solid var(--gray);border-radius:12px;background:var(--white);padding:12px;display:flex;justify-content:space-between;align-items:center}
+.table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--gray);border-radius:12px;overflow:hidden}
+.table th,.table td{padding:10px;border-bottom:1px solid var(--gray)}
+.table th{background:#f8fafc;text-align:left;color:#475569}
+.table tr:last-child td{border-bottom:0}
+.fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field input,.field select,.field textarea{border:1px solid var(--gray);border-radius:10px;padding:10px;background:var(--white)}
+.chart{height:160px;border:1px dashed var(--gray);border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+.bar-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.bar-grid .bar{height:10px;background:var(--gray);border-radius:999px;position:relative}
+.bar-grid .bar>i{position:absolute;left:0;top:0;height:100%;background:var(--primary);border-radius:999px}
+.warn{background:var(--soft-yellow);color:var(--dark)}
+.ok{color:#16a34a}
+.risk{color:#dc2626}
+.hidden{display:none}
+.fineprint{color:var(--muted);font-size:12px}
+/* Auth (Netflix-style) */
+body.auth-mode{background:radial-gradient(1200px 600px at 80% -20%, rgba(62,106,255,.25), transparent 60%), linear-gradient(180deg, #0a1540, #0b1733);color:#fff}
+body.auth-mode header{display:none}
+body.auth-mode .app{grid-template-columns:1fr}
+body.auth-mode .sidebar{display:none}
+body.auth-mode .main{display:grid;place-items:center;padding:0}
+.auth-hero{position:fixed;inset:0;background:linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.35));backdrop-filter:blur(2px)}
+.login-box{position:relative;width:100%;max-width:420px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.login-title{margin:0 0 12px 0;font-size:26px;font-weight:800;color:#fff}
+.login-input{width:100%;background:rgba(255,255,255,.9);border:0;border-radius:10px;padding:12px;color:#0b1733}
+.login-input::placeholder{color:#6b7a99}
+.login-actions{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.login-btn{width:100%;background:#1E5BFF;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700}
+.login-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:#dbe1f3}
+.divider{display:flex;align-items:center;gap:10px;color:#cbd5e1;margin:16px 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.2)}
+.link-btn{width:100%;text-align:center;background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:10px;font-weight:600}
+.error{margin-top:8px;color:#fde68a;font-weight:700}
+@media (max-width: 1080px){.app{grid-template-columns:1fr}.sidebar{display:none}.grid{grid-template-columns:repeat(6,1fr)}.modules{grid-template-columns:repeat(2,1fr)}}
+@media (max-width: 680px){.grid{grid-template-columns:repeat(1,1fr)}.modules{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><img src="logo-1.png" alt="Unimer Group logo"><span class="brand-name">Unimer Group</span> <span class="badge">Developer‑Ready</span></div>
+    <div class="user">
+      <span id="userRole" class="badge">Guest</span>
+      <button id="logoutBtn" class="btn secondary hidden">Logout</button>
+    </div>
+  </div>
+</header>
+<div class="app">
+  <aside class="sidebar">
+    
+  </aside>
+  <main class="main">
+    <section class="section" id="auth">
+      <div class="auth-hero"></div>
+      <div class="login-box">
+        <div class="login-title">Sign In</div>
+        <div id="authNormal">
+          <input id="normalEmail" class="login-input" type="email" placeholder="Email or Username">
+          <input id="normalPass" class="login-input" type="password" placeholder="Password" style="margin-top:10px">
+          <div class="login-actions"><button id="normalSignIn" class="login-btn">Sign In</button></div>
+          <div class="login-meta">
+            <label><input id="rememberMe" type="checkbox"> Remember me</label>
+            <a href="#" style="color:#cbd5e1;text-decoration:none">Forgot password?</a>
+          </div>
+          <div class="divider">OR</div>
+          <button id="toggleSSO" class="link-btn">Use One-Time SSO Login</button>
+        </div>
+        <div id="authSSO" class="hidden">
+          <input id="ssoEmail2" class="login-input" type="email" placeholder="Email">
+          <div class="field" style="margin-top:10px"><select id="ssoRole2" class="login-input"><option value="admin">Admin</option><option value="analyst">Analyst</option><option value="executive">Executive</option></select></div>
+          <input id="ssoCode" class="login-input" type="text" placeholder="Enter SSO Code (1234)" style="margin-top:10px">
+          <div class="login-actions"><button id="ssoSignIn" class="login-btn">Sign In with SSO</button></div>
+          <div class="divider">OR</div>
+          <button id="backToNormal" class="link-btn">Back to Normal Login</button>
+        </div>
+        <div id="loginError" class="error hidden">Invalid credentials</div>
+      </div>
+    </section>
+    <section class="card section hidden" id="dashboard">
+      <h2>3. Central Command Dashboard</h2>
+      <div class="modules">
+        <div class="mod" data-mod="market"><div class="icon">A</div><h3>Market Evaluation</h3><div class="fineprint">Identify and score potential countries</div><div class="row"><a class="btn ghost" href="market.html">Open</a></div></div>
+        <div class="mod" data-mod="finance"><div class="icon">B</div><h3>Financial Forecasting</h3><div class="fineprint">Simulate scenarios and project revenue</div><div class="row"><a class="btn ghost" href="finance.html">Open</a></div></div>
+        <div class="mod" data-mod="expansion"><div class="icon">C</div><h3>Expansion Strategy</h3><div class="fineprint">Generate actionable roadmaps</div><div class="row"><a class="btn ghost" href="expansion.html">Open</a></div></div>
+      </div>
+    </section>
+    <section class="card section hidden" id="data">
+      <h2>2. Data Integration Layer</h2>
+      <div class="grid">
+        <div class="col-6">
+          <h3>Partner Data</h3>
+          <ul class="list" id="partnerList"></ul>
+          <h3>ETL/ELT Status</h3>
+          <div class="kpi">
+            <div class="item"><span>Raw Zone</span><strong id="etlRaw">Pending</strong></div>
+            <div class="item"><span>Cleaned</span><strong id="etlClean">Pending</strong></div>
+            <div class="item"><span>Validated</span><strong id="etlValid">Pending</strong></div>
+          </div>
+        </div>
+        <div class="col-6">
+          <h3>Validation</h3>
+          <ul class="list" id="validationChecks"></ul>
+          <h3>Rejected Rows</h3>
+          <table class="table" id="rejectedTable">
+            <thead><tr><th>Partner</th><th>Reason</th><th>Row Id</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section class="section hidden" id="market">
+      <div class="page">
+        <div class="page-header">
+          <div class="titles">
+            <h1>Market Evaluation Module</h1>
+            <div class="subtitle">Identify the best countries for expansion using AI scoring.</div>
+          </div>
+          <button class="btn big-btn" id="meHeaderBtn">Identify Potential Countries</button>
+        </div>
+        <div class="grid">
+          <div class="card input-card col-6">
+            <h3 style="color:var(--navy)">Input Criteria</h3>
+            <div class="field"><label><input type="checkbox" id="meNotActive"> Exclude countries where we already operate</label></div>
+            <div class="field"><label>Currency structure</label><select id="meCurrency"><option>Exclude EUR basket currencies</option><option>Include all currencies</option></select></div>
+            <div class="field"><label>Competition level</label><select id="meCompetitionTier"><option>Low</option><option>Medium</option><option>High</option><option>Very High</option></select></div>
+            <div class="fieldset">
+              <div class="field"><label>Sardine consumption volume</label><input id="meSardine" type="number" min="0" value="120"></div>
+              <div class="field"><label>Children %</label><input id="meChildren" type="number" min="0" max="100" value="18"></div>
+              <div class="field"><label>Pregnant %</label><input id="mePregnant" type="number" min="0" max="100" value="4"></div>
+              <div class="field"><label>Breastfeeding %</label><input id="meBreast" type="number" min="0" max="100" value="6"></div>
+            </div>
+            <div class="field"><label>Health & nutrition sensitivity</label><select id="meHealth"><option>Low</option><option>Medium</option><option>High</option></select></div>
+            <div class="field"><label>Logistics feasibility</label><select id="meLogistics"><option>Easy</option><option>Moderate</option><option>Difficult</option></select></div>
+            <div class="row"><button class="btn" id="runEvaluation">Run Evaluation</button></div>
+          </div>
+          <div class="card col-6 fade" id="meResults">
+            <h3 style="color:var(--navy)">AI Market Scoring Results</h3>
+            <div class="score-grid" id="scoringGrid"></div>
+            <div class="gauge" id="meGauge"><div class="gauge-inner"><div style="text-align:center"><div style="color:#334155">Attractiveness</div><div style="font-size:26px;font-weight:800" id="meScore">–</div></div></div></div>
+            <div class="row"><span class="pill" id="meConfidence">Confidence –</span><span class="pill warn" id="meFlags">Flags –</span></div>
+          </div>
+        </div>
+        <div class="card fade" id="meRanking">
+          <h3 style="color:var(--navy)">Ranked Countries</h3>
+          <table class="table">
+            <thead><tr>
+              <th>Country</th><th>Total</th><th>Competitive</th><th>Demand</th><th>Regulatory</th><th>Currency</th><th>Health</th><th>Logistics</th><th>Confidence</th><th>Flags</th>
+            </tr></thead>
+            <tbody id="meRankingBody"></tbody>
+          </table>
+          <div class="row" style="margin-top:10px"><button class="btn secondary" id="meExport">Export</button><button class="btn secondary" id="meCompare">Compare Scenarios</button><button class="btn" id="meSave">Save Scenario</button></div>
+        </div>
+      </div>
+    </section>
+    <section class="card section hidden" id="finance">
+      <h2>Flow B: Financial Forecasting</h2>
+      <div class="grid">
+        <div class="col-6">
+          <h3>Inputs</h3>
+          <div class="fieldset">
+            <div class="field"><label>Expected demand</label><input id="ffDemand" type="number" value="1000"></div>
+            <div class="field"><label>Feed cost</label><input id="ffFeed" type="number" value="300"></div>
+            <div class="field"><label>Sardine cost</label><input id="ffSardine" type="number" value="200"></div>
+            <div class="field"><label>Logistics cost</label><input id="ffLog" type="number" value="150"></div>
+            <div class="field"><label>Adjusted price</label><input id="ffPrice" type="number" value="900"></div>
+            <div class="field"><label>FX impact</label><select id="ffFx"><option>Low</option><option>Medium</option><option>High</option></select></div>
+          </div>
+          <div class="row"><button class="btn" id="genForecast">Generate Forecast</button></div>
+        </div>
+        <div class="col-6">
+          <h3>Outputs</h3>
+          <div class="chart" id="revChart">Revenue projection</div>
+          <div class="chart" id="profChart" style="margin-top:8px">Profitability curve</div>
+          <ul class="list" style="margin-top:8px">
+            <li class="pill">Cost‑per‑ton <strong id="ffCpt">–</strong></li>
+            <li class="pill">Margin stability index <strong id="ffMargin">–</strong></li>
+            <li class="pill">Suggested pricing <strong id="ffSuggest">–</strong></li>
+          </ul>
+          <div class="row"><button class="btn" id="ffSave">Save</button><button class="btn secondary" id="ffCompare">Compare</button><button class="btn secondary" id="ffExportPdf">Export PDF</button></div>
+        </div>
+      </div>
+    </section>
+    <section class="card section hidden" id="expansion">
+      <h2>Flow C: Expansion Strategy</h2>
+      <div class="grid">
+        <div class="col-6">
+          <h3>Inputs</h3>
+          <div class="field"><label>Market shortlist</label><textarea id="exMarkets" rows="3" placeholder="Country A, Country B"></textarea></div>
+          <div class="field"><label>Strategy preference</label><select id="exStrategy"><option>Low‑risk</option><option>High‑growth</option></select></div>
+          <div class="fieldset">
+            <div class="field"><label>Budget</label><input id="exBudget" type="number" value="500000"></div>
+            <div class="field"><label>Timeline (months)</label><input id="exTimeline" type="number" value="12"></div>
+          </div>
+          <div class="field"><label>Logistics partners</label><input id="exPartners" placeholder="Partner names"></div>
+          <div class="row"><button class="btn" id="genRoadmap">Generate Roadmap</button></div>
+        </div>
+        <div class="col-6">
+          <h3>AI Output</h3>
+          <ul class="list" id="exPriority"></ul>
+          <ul class="list" id="exStrategyList"></ul>
+          <ul class="list" id="exAdvice"></ul>
+          <h3 style="margin-top:8px">Gantt‑style schedule</h3>
+          <div id="exGantt" class="card" style="padding:8px"></div>
+        </div>
+      </div>
+    </section>
+    <section class="card section hidden" id="governance">
+      <h2>7. Governance & Monitoring</h2>
+      <div class="kpi">
+        <div class="item"><span>Decision latency</span><strong id="gvLatency">–</strong></div>
+        <div class="item"><span>Forecast accuracy</span><strong id="gvAccuracy">–</strong></div>
+        <div class="item"><span>Data quality</span><strong id="gvQuality">–</strong></div>
+        <div class="item"><span>API usage</span><strong id="gvApi">–</strong></div>
+        <div class="item"><span>Partner activity</span><strong id="gvMau">–</strong></div>
+        <div class="item"><span>Compliance</span><strong id="gvCompliance">–</strong></div>
+      </div>
+      <div class="row"><button class="btn secondary" id="gvAlerts">Set alerts</button><button class="btn secondary" id="gvExport">Export reports</button><button class="btn secondary" id="gvShare">Share with executives</button></div>
+    </section>
+    <section class="card section hidden" id="export">
+      <h2>8. Exporting</h2>
+      <div class="row"><button class="btn secondary" id="expPdf">Export PDF</button><button class="btn secondary" id="expCsv">Export CSV</button><button class="btn secondary" id="expXls">Export Excel</button><button class="btn secondary" id="expNotion">Notion API</button></div>
+      <div class="fineprint" style="margin-top:8px">Exports are generated from current scenario state</div>
+    </section>
+    <section class="card section hidden" id="logout">
+      <h2>9. Logout & Auto‑Save</h2>
+      <ul class="list"><li class="pill">Scenarios auto‑saved to your profile</li><li class="pill">Secure session termination</li></ul>
+      <div class="row"><button class="btn" id="doLogout">Logout</button></div>
+    </section>
+  </main>
+</div>
+<script>
+const state={user:null,scenarios:[],partners:[{name:"Agriculture Association"},{name:"Fisheries Board"},{name:"Currency Authority"},{name:"Demographics Provider"},{name:"Health & Nutrition Org"},{name:"Logistics Partner"}],rejected:[{partner:"Fisheries Board",reason:"Schema mismatch",id:"FB-102"},{partner:"Currency Authority",reason:"Missing field",id:"CA-77"}]};
+function save(){localStorage.setItem('app_user',JSON.stringify(state.user));localStorage.setItem('app_scenarios',JSON.stringify(state.scenarios))}
+function load(){try{const u=localStorage.getItem('app_user');const s=localStorage.getItem('app_scenarios');if(u)state.user=JSON.parse(u);if(s)state.scenarios=JSON.parse(s)}catch(e){}}
+function setRoleBadge(){document.getElementById('userRole').textContent=state.user?state.user.role.toUpperCase():'Guest'}
+function show(id){document.querySelectorAll('main .section').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.nav a').forEach(a=>{a.classList.toggle('active',a.getAttribute('href')==='#'+id)});document.body.classList.toggle('auth-mode',id==='auth')}
+function gate(){const role=state.user?state.user.role:null;document.getElementById('dashboard').classList.toggle('hidden',!role);document.getElementById('data').classList.toggle('hidden',role!=='admin');document.getElementById('market').classList.toggle('hidden',!role||!(role==='admin'||role==='analyst'||role==='executive'));document.getElementById('finance').classList.toggle('hidden',!role||!(role==='admin'||role==='analyst'||role==='executive'));document.getElementById('expansion').classList.toggle('hidden',!role||!(role==='admin'||role==='analyst'||role==='executive'));document.getElementById('governance').classList.toggle('hidden',!role);document.getElementById('export').classList.toggle('hidden',!role);document.getElementById('logout').classList.toggle('hidden',!role);document.getElementById('auth').classList.toggle('hidden',!!role);document.getElementById('logoutBtn').classList.toggle('hidden',!role);enforceRoleUI()}
+function enforceRoleUI(){const role=state.user?state.user.role:null;const lock=role==='executive';['market','finance','expansion'].forEach(id=>{document.querySelectorAll(`#${id} input,#${id} select,#${id} textarea`).forEach(el=>{el.disabled=lock})});['runEvaluation','genForecast','genRoadmap','meSave','ffSave','meCompare','ffCompare'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('hidden',lock)});document.getElementById('gvAlerts').classList.toggle('hidden',lock)}
+function renderPartners(){const ul=document.getElementById('partnerList');ul.innerHTML='';state.partners.forEach(p=>{const li=document.createElement('li');li.className='pill';li.textContent=p.name;ul.appendChild(li)})}
+function renderValidation(){const v=["Schema matching","Anomaly detection","Missing data","Currency structure validation","Quality scoring"];const ul=document.getElementById('validationChecks');ul.innerHTML='';v.forEach(x=>{const li=document.createElement('li');li.className='pill';li.textContent=x;ul.appendChild(li)});document.getElementById('etlRaw').textContent='Done';document.getElementById('etlClean').textContent='In progress';document.getElementById('etlValid').textContent='Pending';const tb=document.querySelector('#rejectedTable tbody');tb.innerHTML='';state.rejected.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${r.partner}</td><td>${r.reason}</td><td>${r.id}</td>`;tb.appendChild(tr)})}
+function login(role){state.user={role};save();setRoleBadge();gate();show('dashboard')}
+function round(n){return Math.round(n)}
+function rand(n){return Math.floor(Math.random()*n)}
+function evaluation(){const tier=document.getElementById('meCompetitionTier').selectedIndex;const comp=[85,65,45,25][tier];const demand=Math.min(100,parseInt(document.getElementById('meSardine').value,10)/2);const reg=document.getElementById('meNotActive').checked?80:60;const currency=document.getElementById('meCurrency').selectedIndex===0?72:66;const health=[40,65,85][document.getElementById('meHealth').selectedIndex];const log=[60,75,50][document.getElementById('meLogistics').selectedIndex];const score=round((comp*.2)+(demand*.2)+(reg*.15)+(currency*.15)+(health*.15)+(log*.15));const conf=10+rand(10);document.getElementById('meScore').textContent=score;document.getElementById('meConfidence').textContent='Confidence ±'+conf+'%';document.getElementById('meFlags').textContent=score<60?'Risk: currency/regulatory':'Low risk';document.getElementById('meFlags').className=score<60?'pill warn':'pill';const metrics=[
+  {label:'Competitive Index',value:comp,icon:'⚔️'},
+  {label:'Demand Index',value:demand,icon:'📈'},
+  {label:'Regulatory Score',value:reg,icon:'⚖️'},
+  {label:'Currency Safety',value:currency,icon:'💱'},
+  {label:'Health Profile',value:health,icon:'🩺'},
+  {label:'Logistics Accessibility',value:log,icon:'🚚'}
+];const grid=document.getElementById('scoringGrid');grid.innerHTML='';metrics.forEach(m=>{const div=document.createElement('div');div.className='score-card';div.innerHTML=`<div class="score-icon">${m.icon}</div><div><div style="font-weight:700;color:#334155">${m.label}</div><div class="score-bar"><i style="width:${round(m.value)}%"></i></div></div><div style="font-weight:800">${round(m.value)}</div>`;grid.appendChild(div)});
+const deg=round((score/100)*360);document.getElementById('meGauge').style.background=`conic-gradient(var(--primary) 0deg, var(--primary) ${deg}deg, #e5e7eb ${deg}deg)`;document.getElementById('meResults').classList.add('show');document.getElementById('meRanking').classList.add('show');
+const countries=['Morocco','Tunisia','Ghana','Kenya','Peru','Philippines','Vietnam','Portugal'];const tbody=document.getElementById('meRankingBody');tbody.innerHTML='';countries.sort(()=>Math.random()-.5).slice(0,6).forEach((c,i)=>{const noise=rand(15)-7;const total=round(score+noise-i*2);const confRow=round(70+rand(20));const flag=total<60?'⚠️':'✅';const tr=document.createElement('tr');tr.innerHTML=`<td>${c}</td><td><strong>${total}</strong></td><td>${round(comp)}</td><td>${round(demand)}</td><td>${round(reg)}</td><td>${round(currency)}</td><td>${round(health)}</td><td>${round(log)}</td><td>±${confRow}%</td><td>${flag}</td>`;tbody.appendChild(tr)});
+state.scenarios.push({type:'market',score,metrics,ts:Date.now()});save()}
+function drawChart(el,data,color){const w=el.clientWidth||320;const h=el.clientHeight||160;const c=document.createElement('canvas');c.width=w;c.height=h;el.innerHTML='';el.appendChild(c);const ctx=c.getContext('2d');ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<data.length;i++){const x=(i/(data.length-1))*w;const y=h-(data[i]/Math.max(...data))*h;ctx.lineTo(x,y)}ctx.stroke()}
+function forecast(){const demand=parseFloat(document.getElementById('ffDemand').value);const feed=parseFloat(document.getElementById('ffFeed').value);const sard=parseFloat(document.getElementById('ffSardine').value);const log=parseFloat(document.getElementById('ffLog').value);const price=parseFloat(document.getElementById('ffPrice').value);const fx=[0.95,0.9,0.85][document.getElementById('ffFx').selectedIndex];const cpt=round((feed+sard+log)/Math.max(1,demand));const marginIdx=round((price-cpt*1.2)/price*100);document.getElementById('ffCpt').textContent=cpt;document.getElementById('ffMargin').textContent=marginIdx+'%';document.getElementById('ffSuggest').textContent=round(price*fx);const rev=Array.from({length:12},(_,i)=>round(demand*price*fx*(1+(i*0.02))));const prof=rev.map((r,i)=>round(r-(feed+sard+log)*Math.max(1,demand*(1+(i*0.01)))));drawChart(document.getElementById('revChart'),rev,'#2563eb');drawChart(document.getElementById('profChart'),prof,'#16a34a');state.scenarios.push({type:'finance',rev,prof,ts:Date.now()});save()}
+function roadmap(){const markets=(document.getElementById('exMarkets').value||'Morocco, Ghana, Kenya').split(',').map(x=>x.trim()).filter(Boolean);const strategy=document.getElementById('exStrategy').value;const budget=parseInt(document.getElementById('exBudget').value,10);const months=parseInt(document.getElementById('exTimeline').value,10);const partners=(document.getElementById('exPartners').value||'Local Distributor').split(',').map(x=>x.trim()).filter(Boolean);const priority=markets.map((m,i)=>({m,score:80-i*10}));const stratList=[`Entry: ${strategy==='Low‑risk'?'Distributor':'Direct'}`,`Regulatory timeline: ${round(months*0.6)} months`,`Initial volume: ${round(budget/10000)} tons`];const advice=['Partnerships: '+partners.join(', '),'Currency exposure: hedge 50%','FX risk: monitor weekly'];const gantt=document.getElementById('exGantt');gantt.innerHTML='';const g=document.createElement('div');g.style.display='grid';g.style.gridTemplateColumns=`repeat(${months},1fr)`;g.style.gap='4px';for(let i=0;i<months;i++){const cell=document.createElement('div');cell.style.height='18px';cell.style.border='1px solid #e5e7eb';cell.style.borderRadius='6px';cell.style.background=i<round(months*0.3)?'#eef2ff':i<round(months*0.6)?'#dbeafe':'#bae6fd';g.appendChild(cell)}gantt.appendChild(g);const ulP=document.getElementById('exPriority');ulP.innerHTML='';priority.forEach(p=>{const li=document.createElement('li');li.className='pill';li.textContent=p.m+' – '+p.score;ulP.appendChild(li)});const ulS=document.getElementById('exStrategyList');ulS.innerHTML='';stratList.forEach(s=>{const li=document.createElement('li');li.className='pill';li.textContent=s;ulS.appendChild(li)});const ulA=document.getElementById('exAdvice');ulA.innerHTML='';advice.forEach(a=>{const li=document.createElement('li');li.className='pill';li.textContent=a;ulA.appendChild(li)});state.scenarios.push({type:'expansion',markets,strategy,budget,months,partners,ts:Date.now()});save()}
+function exportCsv(){const rows=[['type','ts'],...state.scenarios.map(s=>[s.type,s.ts])];const csv=rows.map(r=>r.join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='scenarios.csv';a.click()}
+function exportExcel(){exportCsv()}
+function exportPdf(){window.print()}
+function notion(){alert('Connect Notion API here')}
+function governance(){document.getElementById('gvLatency').textContent=(10+rand(10))+' min';document.getElementById('gvAccuracy').textContent=(80+rand(15))+'%';document.getElementById('gvQuality').textContent=(85+rand(10))+'/100';document.getElementById('gvApi').textContent=(30+rand(20))+'k/day';document.getElementById('gvMau').textContent=(1000+rand(2000));document.getElementById('gvCompliance').textContent='On track'}
+function logout(){state.user=null;save();setRoleBadge();gate();show('auth')}
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href').slice(1);if(document.getElementById(id)){e.preventDefault();show(id)}}));
+document.querySelectorAll('.mod[data-mod="market"]').forEach(el=>el.addEventListener('click',()=>{window.location.href='market.html'}));
+document.querySelectorAll('.mod[data-mod="finance"]').forEach(el=>el.addEventListener('click',()=>{window.location.href='finance.html'}));
+document.querySelectorAll('.mod[data-mod="expansion"]').forEach(el=>el.addEventListener('click',()=>{window.location.href='expansion.html'}));
+document.getElementById('normalSignIn').addEventListener('click',()=>{const email=document.getElementById('normalEmail').value.trim();const pass=document.getElementById('normalPass').value;const err=document.getElementById('loginError');err.classList.add('hidden');if(email==='demo@example.com'&&pass==='demo123'){login('admin')}else{err.textContent='Invalid email or password';err.classList.remove('hidden')}});
+document.getElementById('toggleSSO').addEventListener('click',()=>{document.getElementById('authNormal').classList.add('hidden');document.getElementById('authSSO').classList.remove('hidden')});
+document.getElementById('backToNormal').addEventListener('click',()=>{document.getElementById('authSSO').classList.add('hidden');document.getElementById('authNormal').classList.remove('hidden')});
+document.getElementById('ssoSignIn').addEventListener('click',()=>{const email=document.getElementById('ssoEmail2').value.trim();const role=document.getElementById('ssoRole2').value;const code=document.getElementById('ssoCode').value.trim();const err=document.getElementById('loginError');err.classList.add('hidden');if(code==='1234'&&email&&role){login(role)}else{err.textContent='SSO requires valid email, role, and code 1234';err.classList.remove('hidden')}});
+document.getElementById('runEvaluation').addEventListener('click',evaluation);
+document.getElementById('meHeaderBtn').addEventListener('click',()=>{document.getElementById('runEvaluation').focus();evaluation();window.scrollTo({top:document.getElementById('meResults').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'})});
+document.getElementById('genForecast').addEventListener('click',forecast);
+document.getElementById('genRoadmap').addEventListener('click',roadmap);
+document.getElementById('meSave').addEventListener('click',()=>save());
+document.getElementById('ffSave').addEventListener('click',()=>save());
+document.getElementById('meExport').addEventListener('click',exportCsv);
+document.getElementById('ffExportPdf').addEventListener('click',exportPdf);
+document.getElementById('expPdf').addEventListener('click',exportPdf);
+document.getElementById('expCsv').addEventListener('click',exportCsv);
+document.getElementById('expXls').addEventListener('click',exportExcel);
+document.getElementById('expNotion').addEventListener('click',notion);
+document.getElementById('gvExport').addEventListener('click',exportCsv);
+document.getElementById('doLogout').addEventListener('click',logout);
+document.getElementById('logoutBtn').addEventListener('click',logout);
+load();setRoleBadge();renderPartners();renderValidation();governance();gate();show(state.user?'dashboard':'auth');
+enforceRoleUI();
+</script>
+</body>
+</html>
+.page{max-width:1100px;margin:0 auto;padding:18px}
+.page-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.page-header .titles{display:flex;flex-direction:column}
+.page-header h1{margin:0;font-size:26px;font-weight:800;color:var(--navy)}
+.page-header .subtitle{color:#475569}
+.big-btn{min-width:240px}
+.input-card .field label{color:#334155}
+.score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.score-card{border:1px solid var(--gray);border-radius:14px;background:var(--white);padding:12px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.score-icon{width:36px;height:36px;border-radius:10px;background:var(--pale-blue);color:var(--navy);display:grid;place-items:center;font-weight:800}
+.score-bar{height:8px;background:var(--gray);border-radius:999px;overflow:hidden}
+.score-bar>i{display:block;height:100%;background:var(--primary)}
+.gauge{width:180px;height:180px;border-radius:50%;background:conic-gradient(var(--primary) 0deg, var(--primary) 0deg, #e5e7eb 0deg);display:grid;place-items:center;margin:12px auto}
+.gauge-inner{width:150px;height:150px;border-radius:50%;background:var(--white);display:grid;place-items:center;border:6px solid #f1f5f9}
+.fade{opacity:0;transform:translateY(6px);transition:opacity .25s ease, transform .25s ease}
+.fade.show{opacity:1;transform:none}

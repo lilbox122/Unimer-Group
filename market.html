@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Evaluation</title>
+<style>
+:root{--primary:#1E5BFF;--navy:#0A1A2F;--dark:#0b1733;--white:#ffffff;--gray:#e5e7eb;--muted:#a9b3c5;--pale-blue:#eaf1ff;--soft-yellow:#fde68a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;background:#f6f7fb;color:#0f172a}
+header{position:sticky;top:0;background:var(--primary);border-bottom:0;box-shadow:0 4px 18px rgba(10,26,47,.2);z-index:50}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;background:var(--primary)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;color:#fff}
+.brand img{height:34px;border-radius:6px}
+.badge{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 10px;font-size:12px;color:#e5e7eb;background:rgba(255,255,255,.08)}
+header .btn.secondary{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.btn{appearance:none;background:var(--primary);color:var(--white);border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+.btn.secondary{background:var(--white);color:var(--dark);border:1px solid var(--gray)}
+.page{max-width:1100px;margin:0 auto;padding:18px}
+.page-header{display:flex;align-items:flex-end;justify-content:space-between;margin:12px 0}
+.page-header .titles{display:flex;flex-direction:column}
+.page-header h1{margin:0;font-size:26px;font-weight:800;color:var(--navy)}
+.page-header .subtitle{color:#475569}
+.card{background:var(--white);border:1px solid var(--gray);border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.col-6{grid-column:span 6}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.field{display:flex;flex-direction:column;gap:6px}
+.fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.field input,.field select,.field textarea{border:1px solid var(--gray);border-radius:10px;padding:10px;background:var(--white)}
+.score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.score-card{border:1px solid var(--gray);border-radius:16px;background:var(--white);padding:12px;display:flex;align-items:center;gap:12px;overflow:hidden}
+.score-icon{width:36px;height:36px;border-radius:10px;background:var(--pale-blue);color:var(--navy);display:grid;place-items:center;font-weight:800;flex:0 0 36px}
+.score-info{flex:1}
+.score-bar{height:8px;background:var(--gray);border-radius:999px;overflow:hidden;margin-top:6px}
+.score-bar>i{display:block;height:100%;background:var(--primary)}
+.score-val{flex:0 0 52px;text-align:right;font-weight:800;color:var(--navy)}
+.gauge{width:180px;height:180px;border-radius:50%;background:conic-gradient(var(--primary) 0deg, var(--primary) 0deg, #e5e7eb 0deg);display:grid;place-items:center;margin:12px auto}
+.gauge-inner{width:150px;height:150px;border-radius:50%;background:var(--white);display:grid;place-items:center;border:6px solid #f1f5f9}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid var(--gray);background:#f9fafb}
+.warn{background:var(--soft-yellow);color:var(--dark)}
+.table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--gray);border-radius:12px;overflow:hidden}
+.table th,.table td{padding:10px;border-bottom:1px solid var(--gray)}
+.table th{background:#f8fafc;text-align:left;color:#475569}
+.table tr:last-child td{border-bottom:0}
+.fade{opacity:0;transform:translateY(6px);transition:opacity .25s ease, transform .25s ease}
+.fade.show{opacity:1;transform:none}
+@media (max-width: 980px){.grid{grid-template-columns:repeat(6,1fr)}.col-6{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><img src="logo-1.png" alt="Unimer Group logo"><span>Unimer Group</span> <span class="badge">Market Evaluation</span></div>
+    <div class="row">
+      <a class="btn secondary" href="index.html#dashboard">Back to Dashboard</a>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="page">
+    <div class="page-header">
+      <div class="titles">
+        <h1>Market Evaluation Module</h1>
+        <div class="subtitle">Identify the best countries for expansion using AI scoring.</div>
+      </div>
+      <button class="btn" id="meHeaderBtn">Identify Potential Countries</button>
+    </div>
+    <div class="grid">
+      <div class="card col-6" id="criteria">
+        <h3 style="color:var(--navy)">Input Criteria</h3>
+        <div class="field"><label><input type="checkbox" id="meNotActive"> Exclude countries where we already operate</label></div>
+        <div class="field"><label>Currency structure</label><select id="meCurrency"><option>Exclude EUR basket currencies</option><option>Include all currencies</option></select></div>
+        <div class="field"><label>Competition level</label><select id="meCompetitionTier"><option>Low</option><option>Medium</option><option>High</option><option>Very High</option></select></div>
+        <div class="fieldset">
+          <div class="field"><label>Sardine consumption volume</label><input id="meSardine" type="number" min="0" value="120"></div>
+          <div class="field"><label>Children %</label><input id="meChildren" type="number" min="0" max="100" value="18"></div>
+          <div class="field"><label>Pregnant %</label><input id="mePregnant" type="number" min="0" max="100" value="4"></div>
+          <div class="field"><label>Breastfeeding %</label><input id="meBreast" type="number" min="0" max="100" value="6"></div>
+        </div>
+        <div class="field"><label>Health & nutrition sensitivity</label><select id="meHealth"><option>Low</option><option>Medium</option><option>High</option></select></div>
+        <div class="field"><label>Logistics feasibility</label><select id="meLogistics"><option>Easy</option><option>Moderate</option><option>Difficult</option></select></div>
+        <div class="row"><button class="btn" id="runEvaluation">Run Evaluation</button></div>
+      </div>
+      <div class="card col-6 fade" id="meResults">
+        <h3 style="color:var(--navy)">AI Market Scoring Results</h3>
+        <div class="score-grid" id="scoringGrid"></div>
+        <div class="gauge" id="meGauge"><div class="gauge-inner"><div style="text-align:center"><div style="color:#334155">Attractiveness</div><div style="font-size:26px;font-weight:800" id="meScore">–</div></div></div></div>
+        <div class="row"><span class="pill" id="meConfidence">Confidence –</span><span class="pill warn" id="meFlags">Flags –</span></div>
+      </div>
+    </div>
+    <div class="card fade" id="meRanking">
+      <h3 style="color:var(--navy)">Ranked Countries</h3>
+      <table class="table">
+        <thead><tr>
+          <th>Country</th><th>Total</th><th>Competitive</th><th>Demand</th><th>Regulatory</th><th>Currency</th><th>Health</th><th>Logistics</th><th>Confidence</th><th>Flags</th>
+        </tr></thead>
+        <tbody id="meRankingBody"></tbody>
+      </table>
+      <div class="row" style="margin-top:10px"><button class="btn secondary" id="meExport">Export</button><button class="btn secondary" id="meCompare">Compare Scenarios</button><button class="btn" id="meSave">Save Scenario</button></div>
+    </div>
+  </div>
+</main>
+<script>
+function round(n){return Math.round(n)}
+function rand(n){return Math.floor(Math.random()*n)}
+function evaluation(){
+  const tier=document.getElementById('meCompetitionTier').selectedIndex;
+  const comp=[85,65,45,25][tier];
+  const demand=Math.min(100,parseInt(document.getElementById('meSardine').value,10)/2);
+  const reg=document.getElementById('meNotActive').checked?80:60;
+  const currency=document.getElementById('meCurrency').selectedIndex===0?72:66;
+  const health=[40,65,85][document.getElementById('meHealth').selectedIndex];
+  const log=[60,75,50][document.getElementById('meLogistics').selectedIndex];
+  const score=round((comp*.2)+(demand*.2)+(reg*.15)+(currency*.15)+(health*.15)+(log*.15));
+  const conf=10+rand(10);
+  document.getElementById('meScore').textContent=score;
+  document.getElementById('meConfidence').textContent='Confidence ±'+conf+'%';
+  document.getElementById('meFlags').textContent=score<60?'Risk: currency/regulatory':'Low risk';
+  document.getElementById('meFlags').className=score<60?'pill warn':'pill';
+
+  const metrics=[
+    {label:'Competitive Index',value:comp,icon:'⚔️'},
+    {label:'Demand Index',value:demand,icon:'📈'},
+    {label:'Regulatory Score',value:reg,icon:'⚖️'},
+    {label:'Currency Safety',value:currency,icon:'💱'},
+    {label:'Health Profile',value:health,icon:'🩺'},
+    {label:'Logistics Accessibility',value:log,icon:'🚚'}
+  ];
+  const grid=document.getElementById('scoringGrid');
+  grid.innerHTML='';
+  metrics.forEach(m=>{
+    const div=document.createElement('div');
+    div.className='score-card';
+    div.innerHTML=`<div class="score-icon">${m.icon}</div><div class="score-info"><div style="font-weight:700;color:#334155">${m.label}</div><div class="score-bar"><i style="width:${round(m.value)}%"></i></div></div><div class="score-val">${round(m.value)}</div>`;
+    grid.appendChild(div)
+  });
+
+  const deg=round((score/100)*360);
+  document.getElementById('meGauge').style.background=`conic-gradient(var(--primary) 0deg, var(--primary) ${deg}deg, #e5e7eb ${deg}deg)`;
+  document.getElementById('meResults').classList.add('show');
+  document.getElementById('meRanking').classList.add('show');
+
+  const baseCountries=['Morocco','Tunisia','Ghana','Kenya','Peru','Philippines','Vietnam','Portugal'];
+  const preferred=[
+    {c:'Poland',d:{comp:2,demand:3,reg:1,currency:0,health:-1,log:2},boost:14,conf:90},
+    {c:'Brazil',d:{comp:1,demand:2,reg:0,currency:-1,health:0,log:1},boost:11,conf:88},
+    {c:'Pakistan',d:{comp:0,demand:2,reg:1,currency:-2,health:1,log:0},boost:9,conf:86},
+    {c:'Turkey',d:{comp:-1,demand:1,reg:0,currency:0,health:0,log:-1},boost:7,conf:84}
+  ];
+  const rows=[];
+  preferred.forEach(p=>{
+    const mc=Math.max(0,Math.min(100,round(comp+p.d.comp)));
+    const md=Math.max(0,Math.min(100,round(demand+p.d.demand)));
+    const mr=Math.max(0,Math.min(100,round(reg+p.d.reg)));
+    const mcu=Math.max(0,Math.min(100,round(currency+p.d.currency)));
+    const mh=Math.max(0,Math.min(100,round(health+p.d.health)));
+    const ml=Math.max(0,Math.min(100,round(log+p.d.log)));
+    const tot=round((mc*.2)+(md*.2)+(mr*.15)+(mcu*.15)+(mh*.15)+(ml*.15))+p.boost;
+    rows.push({c:p.c,total:tot,comp:mc,demand:md,reg:mr,currency:mcu,health:mh,log:ml,conf:p.conf,flag:'✅'})
+  });
+  baseCountries.sort(()=>Math.random()-.5).slice(0,6).forEach((c,i)=>{
+    const noise=rand(10)-5;
+    const mc=round(comp+noise);
+    const md=round(demand+noise);
+    const mr=round(reg+noise);
+    const mcu=round(currency+noise);
+    const mh=round(health+noise);
+    const ml=round(log+noise);
+    const tot=round((mc*.2)+(md*.2)+(mr*.15)+(mcu*.15)+(mh*.15)+(ml*.15))-i*2;
+    const confRow=round(75+rand(12));
+    rows.push({c,total:tot,comp:mc,demand:md,reg:mr,currency:mcu,health:mh,log:ml,conf:confRow,flag:tot<60?'⚠️':'✅'})
+  });
+  rows.sort((a,b)=>b.total-a.total);
+  const tbody=document.getElementById('meRankingBody');
+  tbody.innerHTML='';
+  rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${r.c}</td><td><strong>${r.total}</strong></td><td>${r.comp}</td><td>${r.demand}</td><td>${r.reg}</td><td>${r.currency}</td><td>${r.health}</td><td>${r.log}</td><td>±${r.conf}%</td><td>${r.flag}</td>`;
+    tbody.appendChild(tr)
+  });
+
+  const scenarios=JSON.parse(localStorage.getItem('app_scenarios')||'[]');
+  scenarios.push({type:'market',score,metrics,ts:Date.now()});
+  localStorage.setItem('app_scenarios',JSON.stringify(scenarios))
+}
+document.getElementById('meHeaderBtn').addEventListener('click',evaluation)
+document.getElementById('runEvaluation').addEventListener('click',evaluation)
+document.getElementById('meSave').addEventListener('click',()=>{alert('Scenario saved')})
+document.getElementById('meExport').addEventListener('click',()=>{const rows=[['type','ts'],...JSON.parse(localStorage.getItem('app_scenarios')||'[]').map(s=>[s.type,s.ts])];const csv=rows.map(r=>r.join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='scenarios.csv';a.click()})
+document.getElementById('meCompare').addEventListener('click',()=>{alert('Compare scenarios demo')})
+</script>
+</body>
+</html>
